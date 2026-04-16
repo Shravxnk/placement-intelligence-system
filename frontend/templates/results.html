@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Placement Results Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 32px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    h1 {
+      margin-bottom: 24px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 22px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .leaderboard {
+      margin-top: 20px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .candidate {
+      background: #1e293b;
+      padding: 22px;
+      border-radius: 20px;
+      border: 1px solid rgba(148,163,184,0.08);
+    }
+
+    .candidate h2 {
+      margin: 0 0 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16,185,129,0.15);
+      color: #6ee7b7;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .scores {
+      display: flex;
+      gap: 18px;
+      margin: 12px 0;
+    }
+
+    .score-box {
+      background: #0f172a;
+      padding: 12px 16px;
+      border-radius: 14px;
+    }
+
+    .gap {
+      color: #fca5a5;
+      margin-top: 10px;
+    }
+
+    .roles {
+      margin-top: 12px;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📊 Placement Intelligence Results — {{ company_name }}</h1>
+
+    <div style="margin-bottom: 24px;">
+  <a href="/export-report" style="
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(16,185,129,0.25);
+  ">
+    📄 Export Executive PDF Report
+  </a>
+</div>
+
+    <div class="summary">
+  <div class="card">
+    <h3>Total Candidates</h3>
+    <p>{{ total_candidates }}</p>
+  </div>
+
+  <div class="card">
+    <h3>Tier 1 Candidates</h3>
+    <p>{{ tier1_count }}</p>
+  </div>
+
+  <div class="card">
+    <h3>Avg Readiness</h3>
+    <p>{{ avg_readiness }}%</p>
+  </div>
+
+  <div class="card">
+    <h3>Top Role Cluster</h3>
+    <p>{{ top_role_cluster }}</p>
+  </div>
+
+  <div class="card">
+    <h3>Top Skill Gaps</h3>
+    <p>{{ top_gaps | join(', ') }}</p>
+  </div>
+</div>
+
+    <div class="leaderboard">
+      {% for candidate in leaderboard %}
+      <div class="candidate">
+        <span class="badge">
+          {% if candidate.fit_score >= 85 %}
+          🏁 Tier 1
+          {% elif candidate.fit_score >= 70 %}
+          🥈 Tier 2
+          {% else %}
+          📉 Needs Development
+          {% endif %}
+        </span>
+
+        <h2>
+  <a href="/resume/{{ candidate.name }}" target="_blank"
+     style="color: #f8fafc; text-decoration: none;">
+     {{ candidate.name }}
+  </a>
+</h2>
+
+        <div class="scores">
+          <div class="score-box">🎯 Fit: {{ candidate.fit_score }}%</div>
+          <div class="score-box">🎓 Readiness: {{ candidate.readiness }}%</div>
+        </div>
+
+        <p>{{ candidate.overview }}</p>
+
+        <div class="gap">
+          📉 High Impact Gaps: {{ candidate.gaps | join(', ') }}
+        </div>
+
+        <div class="roles">
+          🎯 Best-fit Roles: {{ candidate.roles | join(', ') }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>
